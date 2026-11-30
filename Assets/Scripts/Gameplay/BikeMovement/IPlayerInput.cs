@@ -119,11 +119,11 @@ namespace Gameplay.BikeMovement
                         lastCadenceUpdate = Stopwatch.GetTimestamp();
                     }
                 }
-                else if (e.Topic == Mqtt.RightTurnTopic)
+                else if (e.Topic == Mqtt.LeftTurnTopic)
                 {
                     leftTurn = message.Trim();
                 }
-                else if (e.Topic == Mqtt.LeftTurnTopic)
+                else if (e.Topic == Mqtt.RightTurnTopic)
                 {
                     rightTurn = message.Trim();
                 }
@@ -235,3 +235,4 @@ namespace Gameplay.BikeMovement
         }
     }
 }
+
