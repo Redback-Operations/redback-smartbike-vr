@@ -10,9 +10,13 @@ public class Mission : MonoBehaviour
     public virtual string MissionName => "Not Set";
     public bool MissionStarted = false;
 
+    [SerializeField] private bool requiresStartZone = false;
+
+    public bool RequiresStartZone => requiresStartZone;
+
     public virtual void StartMission()
     {
         MissionStarted = true;
         Debug.Log($"Mission {MissionNumber} Started");
-    }
+    }   
 }

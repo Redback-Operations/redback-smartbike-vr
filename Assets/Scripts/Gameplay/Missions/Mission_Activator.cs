@@ -35,6 +35,15 @@ public class Mission_Activator : MonoBehaviour
         }
     }
 
+    private void Update()
+    {
+        if (_active == null || !_active.isActiveAndEnabled)
+            return;
+
+        if (!_active.RequiresStartZone && !_active.MissionStarted)
+            _active.StartMission();
+    }
+
     void Awake()
     {
         // if not missions assigned manually, find all missions in the scene

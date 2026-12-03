@@ -203,12 +203,6 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         CheckSceneChangeInput();
-
-        if (Mission_Activator.ActiveMission != null)
-        {
-            if (!Mission_Activator.ActiveMission.MissionStarted)
-                Mission_Activator.ActiveMission.StartMission();
-        }
     }
 
     private void CheckSceneChangeInput()
