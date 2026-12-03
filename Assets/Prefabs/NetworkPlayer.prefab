@@ -205,6 +205,7 @@ MonoBehaviour:
   - {fileID: 7734209529733495067}
   - {fileID: 3308572821431178743}
   - {fileID: 6309645480587176311}
+  - {fileID: 6518861288521372337}
   - {fileID: 5511815197539976161}
   - {fileID: 1185154426178663205}
   - {fileID: 6335160925445665550}
@@ -383,7 +384,11 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5236068157097883331, guid: 2151033503a58d44884b0ea8073681d1,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6518861288521372337}
   m_SourcePrefab: {fileID: 100100000, guid: 2151033503a58d44884b0ea8073681d1, type: 3}
 --- !u!114 &992270898872381438 stripped
 MonoBehaviour:
@@ -391,7 +396,7 @@ MonoBehaviour:
     type: 3}
   m_PrefabInstance: {fileID: 1809022420884613842}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 5886398714901617681}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3f629e412bbdcc74388ae713e6b7be40, type: 3}
@@ -409,9 +414,33 @@ MonoBehaviour:
     type: 3}
   m_PrefabInstance: {fileID: 1809022420884613842}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 5886398714901617681}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bfe4581166d86524693613faa2232bba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &5886398714901617681 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5236068157097883331, guid: 2151033503a58d44884b0ea8073681d1,
+    type: 3}
+  m_PrefabInstance: {fileID: 1809022420884613842}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6518861288521372337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5886398714901617681}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f36a97537ed64e1e9eb74ff609102cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  isNpc: 0
+  npcDisplayName: NPC Racer
+  _CurrentCheckpoint: 0
+  _CurrentLap: 0
+  _HasFinished:
+    _value: 0
