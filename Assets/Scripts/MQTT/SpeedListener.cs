@@ -1,4 +1,3 @@
-
 using System;
 using System.Globalization;
 using UnityEngine;
@@ -8,16 +7,16 @@ public class SpeedListener : MonoBehaviour
 {
     public bool subscribed = false;
     public float speed = 0.0f;
+    public float turnSpeed = 60.0f;
     public bool logMessages = true;
 
     private PlayerController playerController;
     private Mqtt mqtt;
 
     private readonly object controlLock = new object();
-
-    private float controlSpeed;
-    private float controlTurn;
-    private bool controlBrake;
+    private float controlSpeed = 0.0f;
+    private float controlTurn = 0.0f;
+    private bool controlBrake = false;
 
     private void Awake()
     {
@@ -26,8 +25,6 @@ public class SpeedListener : MonoBehaviour
 
     void Update()
     {
-        // PlayerController handles movement when live
-        // MQTT telemetry is active.
         if (playerController != null &&
             playerController.UsingLiveTelemetry)
         {
@@ -41,12 +38,13 @@ public class SpeedListener : MonoBehaviour
         if (Mqtt.Instance.IsConnected && !subscribed)
         {
             mqtt = Mqtt.Instance;
-
-            mqtt.Subscribe(OnMessage, Mqtt.ControlTopic);
-
+            mqtt.Subscribe(OnMessage, Mqtt.SpeedTopic, Mqtt.ControlTopic);
             subscribed = true;
-
-            Debug.Log("SpeedListener subscribed.");
+            Debug.Log($"SpeedListener subscribed to {Mqtt.SpeedTopic} and {Mqtt.ControlTopic}.");
+        }
+        else if (!Mqtt.Instance.IsConnected && subscribed)
+        {
+            subscribed = false;
         }
 
         float turn;
@@ -62,8 +60,6 @@ public class SpeedListener : MonoBehaviour
         if (brake || !Mqtt.Instance.IsConnected)
             speed = 0f;
 
-        // Avoid independent movement when the existing
-        // PlayerController has an active movement handler.
         if (playerController != null &&
             playerController.BikeMover != null)
         {
@@ -80,13 +76,13 @@ public class SpeedListener : MonoBehaviour
         if (turn < 0f)
         {
             transform.Rotate(
-                0f, -60f * Time.deltaTime, 0f
+                0f, -turnSpeed * Time.deltaTime, 0f
             );
         }
         else if (turn > 0f)
         {
             transform.Rotate(
-                0f, 60f * Time.deltaTime, 0f
+                0f, turnSpeed * Time.deltaTime, 0f
             );
         }
     }
@@ -97,7 +93,7 @@ public class SpeedListener : MonoBehaviour
     {
         string topic = e.Topic;
 
-        if (topic != Mqtt.ControlTopic)
+        if (topic != Mqtt.SpeedTopic && topic != Mqtt.ControlTopic)
             return;
 
         string msg =
@@ -117,23 +113,43 @@ public class SpeedListener : MonoBehaviour
     {
         try
         {
-            float newSpeed = ReadFloatField(msg, "speed");
-            float newTurn = ReadFloatField(msg, "turn");
-            bool newBrake = ReadBoolField(msg, "brake");
+            bool hasSpeed = HasField(msg, "speed");
+            bool hasTurn = HasField(msg, "turn");
+            bool hasBrake = HasField(msg, "brake");
 
-            if (float.IsNaN(newSpeed) ||
-                float.IsInfinity(newSpeed) ||
-                float.IsNaN(newTurn) ||
-                float.IsInfinity(newTurn))
+            float newSpeed = hasSpeed ? ReadFloatField(msg, "speed") : 0f;
+            float newTurn = hasTurn ? ReadFloatField(msg, "turn") : 0f;
+            bool newBrake = hasBrake && ReadBoolField(msg, "brake");
+
+            if ((hasSpeed && (float.IsNaN(newSpeed) || float.IsInfinity(newSpeed))) ||
+                (hasTurn && (float.IsNaN(newTurn) || float.IsInfinity(newTurn))))
             {
                 return;
             }
 
+            float currentSpeed;
+            float currentTurn;
+            bool currentBrake;
+
             lock (controlLock)
             {
-                controlSpeed = newSpeed;
-                controlTurn = newTurn;
-                controlBrake = newBrake;
+                if (hasSpeed)
+                    controlSpeed = newSpeed;
+                if (hasTurn)
+                    controlTurn = newTurn;
+                if (hasBrake)
+                    controlBrake = newBrake;
+                if (controlBrake)
+                    controlSpeed = 0f;
+
+                currentSpeed = controlSpeed;
+                currentTurn = controlTurn;
+                currentBrake = controlBrake;
+            }
+
+            if (logMessages)
+            {
+                Debug.Log($"Parsed control | speed: {currentSpeed}, turn: {currentTurn}, brake: {currentBrake}");
             }
         }
         catch (Exception ex)
@@ -142,6 +158,12 @@ public class SpeedListener : MonoBehaviour
                 "Control parse error: " + ex.Message
             );
         }
+    }
+
+    private bool HasField(string msg, string fieldName)
+    {
+        return msg.IndexOf($"'{fieldName}'") != -1 ||
+               msg.IndexOf($"\"{fieldName}\"") != -1;
     }
 
     private float ReadFloatField(
@@ -222,7 +244,7 @@ public class SpeedListener : MonoBehaviour
         );
     }
 
-    private void OnDisable()
+    private void UnsubscribeAndReset()
     {
         if (subscribed && mqtt != null)
         {
@@ -238,5 +260,15 @@ public class SpeedListener : MonoBehaviour
             controlTurn = 0f;
             controlBrake = false;
         }
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeAndReset();
+    }
+
+    private void OnDestroy()
+    {
+        UnsubscribeAndReset();
     }
 }
