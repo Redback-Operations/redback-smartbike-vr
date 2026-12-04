@@ -54,7 +54,12 @@ public class RaceBikeMove : NetworkBehaviour
     /// <summary>Called by NPCBikeManager once the race countdown finishes. Only the authoritative side actually starts moving.</summary>
     public void StartRacing()
     {
-        if (!Object.HasStateAuthority) return;
+        if (Object == null || !Object.IsValid)
+            return;
+
+        if (!Object.HasStateAuthority)
+            return;
+
         Racing = true;
     }
 

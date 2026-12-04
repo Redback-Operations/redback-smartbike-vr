@@ -70,10 +70,32 @@ public class NetworkManagement : SimulationBehaviour, INetworkRunnerCallbacks
         _localRunner.ProvideInput = true;
 
         _localRunner.AddCallbacks(this);
+
+        var buildIndex = SceneManager.GetActiveScene().buildIndex;
+        NetworkSceneInfo? sceneInfo = null;
+
+        if (buildIndex >= 0)
+        {
+            var sceneRef = SceneRef.FromIndex(buildIndex);
+
+            var validSceneInfo = new NetworkSceneInfo();
+            validSceneInfo.AddSceneRef(sceneRef, LoadSceneMode.Single);
+
+            sceneInfo = validSceneInfo;
+        }
+        else
+        {
+            Debug.LogWarning(
+                "[NetworkManagement] Active scene is not in Build Settings. " +
+                "Skipping explicit Fusion scene registration."
+            );
+        }
+
         _localRunner.StartGame(new StartGameArgs
         {
             GameMode = GameMode.Shared,
             SessionName = ActiveScene,
+            Scene = sceneInfo,
             SceneManager = gameObject.AddComponent<NetworkSceneManagerDefault>()
         });
 

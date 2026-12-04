@@ -62,6 +62,10 @@ public class RaceHUD : MonoBehaviour
         if (raceManager == null)
             return;
 
+        // Wait until Fusion has spawned the RaceManager.
+        if (raceManager.Object == null || !raceManager.Object.IsValid)
+            return;
+
         switch (raceManager.State)
         {
             case RaceState.Idle:
@@ -80,6 +84,11 @@ public class RaceHUD : MonoBehaviour
                 break;
 
             case RaceState.Finished:
+                CheckLocalFinish();
+
+                if (standingsText != null)
+                    standingsText.gameObject.SetActive(false);
+
                 ShowResults();
                 break;
         }
