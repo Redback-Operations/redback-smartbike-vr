@@ -54,8 +54,20 @@ public class RaceBikeMove : NetworkBehaviour
     /// <summary>Called by NPCBikeManager once the race countdown finishes. Only the authoritative side actually starts moving.</summary>
     public void StartRacing()
     {
-        if (!Object.HasStateAuthority) return;
+        if (Object == null || !Object.IsValid)
+        {
+            Debug.LogWarning($"[NPC] {name}: NetworkObject isn't valid.");
+            return;
+        }
+
+        if (!Object.HasStateAuthority)
+        {
+            Debug.LogWarning($"[NPC] {name}: No state authority.");
+            return;
+        }
+
         Racing = true;
+        Debug.Log($"[NPC] {name}: Racing started successfully!");
     }
 
     public override void FixedUpdateNetwork()

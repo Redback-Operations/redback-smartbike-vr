@@ -70,10 +70,20 @@ public class NetworkManagement : SimulationBehaviour, INetworkRunnerCallbacks
         _localRunner.ProvideInput = true;
 
         _localRunner.AddCallbacks(this);
+
+        // Register the active Unity scene with Fusion.
+        var sceneRef = SceneRef.FromIndex(
+            SceneManager.GetActiveScene().buildIndex
+        );
+
+        var sceneInfo = new NetworkSceneInfo();
+        sceneInfo.AddSceneRef(sceneRef, LoadSceneMode.Single);
+
         _localRunner.StartGame(new StartGameArgs
         {
             GameMode = GameMode.Shared,
             SessionName = ActiveScene,
+            Scene = sceneInfo,
             SceneManager = gameObject.AddComponent<NetworkSceneManagerDefault>()
         });
 
