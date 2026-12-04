@@ -71,13 +71,25 @@ public class NetworkManagement : SimulationBehaviour, INetworkRunnerCallbacks
 
         _localRunner.AddCallbacks(this);
 
-        // Register the active Unity scene with Fusion.
-        var sceneRef = SceneRef.FromIndex(
-            SceneManager.GetActiveScene().buildIndex
-        );
+        var buildIndex = SceneManager.GetActiveScene().buildIndex;
+        NetworkSceneInfo? sceneInfo = null;
 
-        var sceneInfo = new NetworkSceneInfo();
-        sceneInfo.AddSceneRef(sceneRef, LoadSceneMode.Single);
+        if (buildIndex >= 0)
+        {
+            var sceneRef = SceneRef.FromIndex(buildIndex);
+
+            var validSceneInfo = new NetworkSceneInfo();
+            validSceneInfo.AddSceneRef(sceneRef, LoadSceneMode.Single);
+
+            sceneInfo = validSceneInfo;
+        }
+        else
+        {
+            Debug.LogWarning(
+                "[NetworkManagement] Active scene is not in Build Settings. " +
+                "Skipping explicit Fusion scene registration."
+            );
+        }
 
         _localRunner.StartGame(new StartGameArgs
         {

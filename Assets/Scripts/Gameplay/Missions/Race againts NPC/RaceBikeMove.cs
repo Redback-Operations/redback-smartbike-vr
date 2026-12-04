@@ -55,19 +55,12 @@ public class RaceBikeMove : NetworkBehaviour
     public void StartRacing()
     {
         if (Object == null || !Object.IsValid)
-        {
-            Debug.LogWarning($"[NPC] {name}: NetworkObject isn't valid.");
             return;
-        }
 
         if (!Object.HasStateAuthority)
-        {
-            Debug.LogWarning($"[NPC] {name}: No state authority.");
             return;
-        }
 
         Racing = true;
-        Debug.Log($"[NPC] {name}: Racing started successfully!");
     }
 
     public override void FixedUpdateNetwork()

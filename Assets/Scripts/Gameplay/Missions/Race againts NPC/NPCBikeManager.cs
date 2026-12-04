@@ -14,8 +14,6 @@ public class NPCBikeManager : MonoBehaviour
             npcBikes = FindObjectsOfType<RaceBikeMove>()
                 .OrderBy(bike => bike.name)
                 .ToArray();
-
-            Debug.Log($"[NPC Manager] Reconnected {npcBikes.Length} NPC bikes.");
         }
 
         foreach (var npcBike in npcBikes)
