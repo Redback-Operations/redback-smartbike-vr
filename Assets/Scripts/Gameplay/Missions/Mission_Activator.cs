@@ -35,13 +35,15 @@ public class Mission_Activator : MonoBehaviour
         }
     }
 
-    private void Update()
+    public static void TryAutoStartMission()
     {
         if (_active == null || !_active.isActiveAndEnabled)
             return;
 
-        if (!_active.RequiresStartZone && !_active.MissionStarted)
-            _active.StartMission();
+        if (_active.RequiresStartZone || _active.MissionStarted)
+            return;
+
+        _active.StartMission();
     }
 
     void Awake()

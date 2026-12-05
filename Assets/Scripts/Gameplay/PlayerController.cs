@@ -203,6 +203,12 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         CheckSceneChangeInput();
+
+        //waits until the player's bike movement handler is assigned
+        if (_bikeMover != null)
+        {
+            Mission_Activator.TryAutoStartMission();
+        }
     }
 
     private void CheckSceneChangeInput()
