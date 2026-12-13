@@ -71,9 +71,12 @@ public class RaceBikeMove : NetworkBehaviour
         var speed = baseSpeed * GetRubberBandMultiplier();
 
         var newPos = CatmullRomSpline(T);
-        transform.position = Vector3.MoveTowards(transform.position, newPos, speed * Runner.DeltaTime);
+        var previousPos = transform.position;
+        transform.position = Vector3.MoveTowards(previousPos, newPos, speed * Runner.DeltaTime);
 
-        var direction = (newPos - transform.position).normalized;
+        // Face the way the bike actually moved this tick. Measuring from the new
+        // position to newPos gives roughly zero, because the bike is already there.
+        var direction = (transform.position - previousPos).normalized;
         if (direction != Vector3.zero)
         {
             var targetRotation = Quaternion.LookRotation(direction);
