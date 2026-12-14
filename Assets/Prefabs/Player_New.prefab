@@ -4833,6 +4833,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   subscribed: 1
   speed: 0
+  turnSpeed: 60
   logMessages: 1
 --- !u!114 &6614919747474909275
 MonoBehaviour:
@@ -5004,7 +5005,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8071937129649633227}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 158639473, guid: e725a070cec140c4caffb81624c8c787, type: 3}
   m_Name: 
@@ -5012,7 +5013,7 @@ MonoBehaviour:
   SyncScale: 0
   SyncParent: 0
   _autoAOIOverride: 1
-  DisableSharedModeInterpolation: 0
+  DisableSharedModeInterpolation: 1
 --- !u!114 &6327474657802878925
 MonoBehaviour:
   m_ObjectHideFlags: 0
