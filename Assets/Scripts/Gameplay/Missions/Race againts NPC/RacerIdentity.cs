@@ -39,6 +39,11 @@ public class RacerIdentity : NetworkBehaviour
 
     public override void Spawned()
     {
+        // Shared mode runs Spawned() on every client, including for replicated
+        // racers. Only the state authority may write this racer's networked state.
+        if (!Object.HasStateAuthority)
+            return;
+
         CurrentCheckpoint = 0;
         CurrentLap = 0;
         HasFinished = false;
