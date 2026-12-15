@@ -1,5 +1,7 @@
+
 using System;
 using UnityEngine;
+using System.Globalization;
 
 public class RealBikePublisher : MonoBehaviour
 {
@@ -13,7 +15,7 @@ public class RealBikePublisher : MonoBehaviour
     private bool hasSpeed;
     private bool hasCadence;
 
-    // Receives actual speed in metres per second.
+    // Receives actual bike speed in metres per second.
     public void SetSpeed(float speed)
     {
         if (float.IsNaN(speed) ||
@@ -24,7 +26,7 @@ public class RealBikePublisher : MonoBehaviour
         hasSpeed = true;
     }
 
-    // Receives actual cadence in RPM.
+    // Receives actual bike cadence in RPM.
     public void SetCadence(float cadence)
     {
         if (float.IsNaN(cadence) ||
@@ -35,7 +37,7 @@ public class RealBikePublisher : MonoBehaviour
         hasCadence = true;
     }
 
-    void Update()
+    private void Update()
     {
         if (Mqtt.Instance == null ||
             !Mqtt.Instance.IsConnected)
@@ -55,9 +57,8 @@ public class RealBikePublisher : MonoBehaviour
             string payload =
                 "{\"ts\":" + ts +
                 ",\"speed\":" +
-                actualSpeed.ToString(
-                    System.Globalization.CultureInfo.InvariantCulture
-                ) + "}";
+                actualSpeed.ToString(CultureInfo.InvariantCulture) +
+                "}";
 
             Mqtt.Instance.Publish(Mqtt.SpeedTopic, payload);
         }
@@ -67,11 +68,10 @@ public class RealBikePublisher : MonoBehaviour
             string payload =
                 "{\"ts\":" + ts +
                 ",\"cadence\":" +
-                actualCadence.ToString(
-                    System.Globalization.CultureInfo.InvariantCulture
-                ) + "}";
+                actualCadence.ToString(CultureInfo.InvariantCulture) +
+                "}";
 
             Mqtt.Instance.Publish(Mqtt.CadenceTopic, payload);
-        }ssssssssss
+        }
     }
 }
