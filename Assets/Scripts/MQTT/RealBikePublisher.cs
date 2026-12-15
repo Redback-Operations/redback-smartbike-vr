@@ -72,5 +72,6 @@ public class RealBikePublisher : MonoBehaviour
 
             Mqtt.Instance.Publish(Mqtt.CadenceTopic, payload);
         }
+
     }
 }
