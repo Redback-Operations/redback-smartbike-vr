@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 using System.Globalization;
@@ -72,6 +73,9 @@ public class RealBikePublisher : MonoBehaviour
 
             Mqtt.Instance.Publish(Mqtt.CadenceTopic, payload);
         }
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
     }
 }
