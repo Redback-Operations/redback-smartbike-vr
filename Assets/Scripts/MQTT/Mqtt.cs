@@ -38,10 +38,21 @@ public class Mqtt : MonoBehaviour
     private static Mqtt _instance;
     public static Mqtt Instance => _instance;
 
-    private MqttClient _client;
+    [Min(0f)] public float maxSpeedMetresPerSecond = 30f;
+    [Min(0.01f)] public float telemetryTimeoutSeconds = 3f;
+
+    private volatile MqttClient _client;
+    internal MqttClient ActiveClient
+    {
+        get
+        {
+            var client = _client;
+            return client != null && client.IsConnected ? client : null;
+        }
+    }
 
     public bool IsConnected =>
-        _client != null && _client.IsConnected;
+        ActiveClient != null;
 
     private bool _reconnectEnabled;
     private float _nextReconnectTime;
