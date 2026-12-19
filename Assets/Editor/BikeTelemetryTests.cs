@@ -153,4 +153,42 @@ public class BikeTelemetryTests
         Send("{\"speed\":2}");
         Check(2, 1);
     }
+
+    [Test]
+    public void SteeringCannotExtendSpeedLifetime()
+    {
+        Send("{\"speed\":12}");
+        ticks = 2 * Stopwatch.Frequency - 1;
+        Send("{\"turn\":1}", Mqtt.ControlTopic);
+        Check(12, 1);
+        ticks++;
+        Check(0, 1);
+    }
+
+    [TestCase(0f, 3d)]
+    [TestCase(float.PositiveInfinity, 3d)]
+    [TestCase(float.NaN, 3d)]
+    [TestCase(12f, 0d)]
+    [TestCase(12f, double.NaN)]
+    [TestCase(12f, double.PositiveInfinity)]
+    public void InvalidSettingsPreventForwardMotion(float maximum, double timeout)
+    {
+        telemetry = new BikeTelemetry(() => client, () => ticks, maximum, timeout);
+        Send("{\"speed\":5}");
+        Check(0);
+    }
+
+    [Test]
+    public void RejectWrongTopicsAndAmbiguousSpeedWithoutClearingBrake()
+    {
+        Send("{\"brake\":true}", Mqtt.ControlTopic);
+        Send("{\"brake\":false}", Mqtt.ControlTopic + "/other");
+        Send("{\"brake\":false}", "bike/another/control");
+        Send("{\"brake\":false,\"value\":5,\"speed\":6}");
+        Send("{\"speed\":5}");
+        Check(0);
+        Send("{\"brake\":false}", Mqtt.ControlTopic);
+        Send("{\"speed\":5}");
+        Check(5);
+    }
 }

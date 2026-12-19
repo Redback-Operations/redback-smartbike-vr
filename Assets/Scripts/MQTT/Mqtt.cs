@@ -324,6 +324,8 @@ public class Mqtt : MonoBehaviour
         if (subscriptions.Length == 0)
             subscriptions = new[] { WildcardTopic };
 
+        // Multiple local handlers share a single broker subscription per topic.
+        var added = UnclaimedTopics(subscriptions);
         if (!_subscriptions.TryGetValue(handler, out var topics))
         {
             topics = new HashSet<string>();
@@ -335,11 +337,27 @@ public class Mqtt : MonoBehaviour
             }
         }
 
-        foreach (string topic in subscriptions)
-            topics.Add(topic);
+        try
+        {
+            SubscribeToTopics(added);
+            topics.UnionWith(subscriptions);
+        }
+        catch
+        {
+            if (topics.Count == 0)
+                Unsubscribe(handler);
+            throw;
+        }
+    }
 
-        if (IsConnected)
-            SubscribeToTopics(subscriptions);
+    private string[] UnclaimedTopics(IEnumerable<string> candidates)
+    {
+        var remaining = new HashSet<string>(candidates);
+        foreach (var active in _subscriptions.Values)
+            remaining.ExceptWith(active);
+        var result = new string[remaining.Count];
+        remaining.CopyTo(result);
+        return result;
     }
 
     private void SubscribeToTopics(string[] topics)
@@ -387,12 +405,27 @@ public class Mqtt : MonoBehaviour
     public void Unsubscribe(
         MqttClient.MqttMsgPublishEventHandler handler)
     {
-        if (_client != null)
-        {
-            _client.MqttMsgPublishReceived -= handler;
-        }
+        if (!_subscriptions.TryGetValue(handler, out var topics))
+            return;
 
         _subscriptions.Remove(handler);
+        var client = _client;
+        if (client != null)
+            client.MqttMsgPublishReceived -= handler;
+
+        var unused = UnclaimedTopics(topics);
+        if (unused.Length > 0 && client != null && client.IsConnected)
+        {
+            try
+            {
+                client.Unsubscribe(unused);
+            }
+            catch (Exception e)
+            {
+                // Local disposal must still finish if the transport drops during teardown.
+                Debug.LogWarning("MQTT unsubscribe failed: " + e.Message);
+            }
+        }
 
         Debug.Log("Unsubscribed from messages");
     }
