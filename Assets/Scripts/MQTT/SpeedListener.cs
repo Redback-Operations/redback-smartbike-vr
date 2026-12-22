@@ -8,7 +8,7 @@ public class SpeedListener : MonoBehaviour
     public bool subscribed = false;
     public float speed = 0.0f;
     public float turnSpeed = 60.0f;
-    public bool logMessages = true;
+    public bool logMessages = false;
 
     private PlayerController playerController;
     private Mqtt mqtt;
@@ -106,24 +106,17 @@ public class SpeedListener : MonoBehaviour
             );
         }
 
-        TryReadControl(msg);
+        TryReadControl(topic, msg);
     }
 
-    private void TryReadControl(string msg)
-    {
-        try
-        {
-            bool hasSpeed = HasField(msg, "speed");
-            bool hasTurn = HasField(msg, "turn");
+    private void TryReadControl(string topic, string msg){
+        try{
+            bool hasSpeed = TryReadFloatField(msg, "speed", out float newSpeed) || (topic == Mqtt.SpeedTopic && TryReadFloatField(msg, "value", out newSpeed));
+            bool hasTurn = TryReadFloatField(msg, "turn", out float newTurn);
             bool hasBrake = HasField(msg, "brake");
-
-            float newSpeed = hasSpeed ? ReadFloatField(msg, "speed") : 0f;
-            float newTurn = hasTurn ? ReadFloatField(msg, "turn") : 0f;
             bool newBrake = hasBrake && ReadBoolField(msg, "brake");
 
-            if ((hasSpeed && (float.IsNaN(newSpeed) || float.IsInfinity(newSpeed))) ||
-                (hasTurn && (float.IsNaN(newTurn) || float.IsInfinity(newTurn))))
-            {
+            if ((hasSpeed && (float.IsNaN(newSpeed) || float.IsInfinity(newSpeed) || newSpeed < 0f)) || (hasTurn && (float.IsNaN(newTurn) || float.IsInfinity(newTurn)))){
                 return;
             }
 
@@ -131,117 +124,94 @@ public class SpeedListener : MonoBehaviour
             float currentTurn;
             bool currentBrake;
 
-            lock (controlLock)
-            {
-                if (hasSpeed)
+            lock (controlLock){
+                if (hasSpeed){
                     controlSpeed = newSpeed;
-                if (hasTurn)
+                }
+                if (hasTurn){
                     controlTurn = newTurn;
-                if (hasBrake)
+                }
+                if (hasBrake){
                     controlBrake = newBrake;
-                if (controlBrake)
+                }
+                if (controlBrake){
                     controlSpeed = 0f;
+                }
 
                 currentSpeed = controlSpeed;
                 currentTurn = controlTurn;
                 currentBrake = controlBrake;
             }
 
-            if (logMessages)
-            {
+            if (logMessages){
                 Debug.Log($"Parsed control | speed: {currentSpeed}, turn: {currentTurn}, brake: {currentBrake}");
             }
         }
-        catch (Exception ex)
-        {
-            Debug.LogError(
-                "Control parse error: " + ex.Message
-            );
+        catch (Exception ex){
+            Debug.LogError("Control parse error: " + ex.Message);
         }
     }
 
-    private bool HasField(string msg, string fieldName)
-    {
-        return msg.IndexOf($"'{fieldName}'") != -1 ||
-               msg.IndexOf($"\"{fieldName}\"") != -1;
+    private bool HasField(string msg, string fieldName){
+        return msg.IndexOf($"'{fieldName}'", StringComparison.OrdinalIgnoreCase) != -1 || msg.IndexOf($"\"{fieldName}\"", StringComparison.OrdinalIgnoreCase) != -1;
     }
 
-    private float ReadFloatField(
-        string msg,
-        string fieldName)
-    {
-        int keyIndex = msg.IndexOf($"'{fieldName}'");
+    private bool TryReadFloatField(string msg, string fieldName, out float value){
+        value = 0f;
 
-        if (keyIndex == -1)
-            keyIndex = msg.IndexOf($"\"{fieldName}\"");
+        int keyIndex = msg.IndexOf($"\"{fieldName}\"", StringComparison.OrdinalIgnoreCase);
 
-        if (keyIndex == -1)
-            return 0f;
-
-        int colonIndex = msg.IndexOf(':', keyIndex);
-
-        if (colonIndex == -1)
-            return 0f;
-
-        int endIndex = msg.IndexOfAny(
-            new char[] { ',', '}' },
-            colonIndex + 1
-        );
-
-        if (endIndex == -1)
-            return 0f;
-
-        string rawValue = msg.Substring(
-            colonIndex + 1,
-            endIndex - colonIndex - 1
-        ).Trim().Trim('\'', '"');
-
-        if (float.TryParse(
-            rawValue,
-            NumberStyles.Float,
-            CultureInfo.InvariantCulture,
-            out float value))
-        {
-            return value;
+        if (keyIndex == -1){
+            keyIndex = msg.IndexOf($"'{fieldName}'", StringComparison.OrdinalIgnoreCase);
         }
 
-        return 0f;
-    }
-
-    private bool ReadBoolField(
-        string msg,
-        string fieldName)
-    {
-        int keyIndex = msg.IndexOf($"'{fieldName}'");
-
-        if (keyIndex == -1)
-            keyIndex = msg.IndexOf($"\"{fieldName}\"");
-
-        if (keyIndex == -1)
+        if (keyIndex == -1){
             return false;
+        }
 
         int colonIndex = msg.IndexOf(':', keyIndex);
 
-        if (colonIndex == -1)
+        if (colonIndex == -1){
             return false;
+        }
 
-        int endIndex = msg.IndexOfAny(
-            new char[] { ',', '}' },
-            colonIndex + 1
-        );
+        int endIndex = msg.IndexOfAny(new char[] { ',', '}' }, colonIndex + 1);
 
-        if (endIndex == -1)
+        if (endIndex == -1){
             return false;
+        }
 
-        string rawValue = msg.Substring(
-            colonIndex + 1,
-            endIndex - colonIndex - 1
-        ).Trim().Trim('\'', '"');
+        string rawValue = msg.Substring(colonIndex + 1, endIndex - colonIndex - 1).Trim().Trim('\'', '"');
 
-        return rawValue.Equals(
-            "true",
-            StringComparison.OrdinalIgnoreCase
-        );
+        return float.TryParse(rawValue, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+    }
+
+    private bool ReadBoolField(string msg, string fieldName){
+        int keyIndex = msg.IndexOf($"'{fieldName}'", StringComparison.OrdinalIgnoreCase);
+
+        if (keyIndex == -1){
+            keyIndex = msg.IndexOf($"\"{fieldName}\"", StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (keyIndex == -1){
+            return false;
+        }
+
+        int colonIndex = msg.IndexOf(':', keyIndex);
+
+        if (colonIndex == -1){
+            return false;
+        }
+
+        int endIndex = msg.IndexOfAny(new char[] { ',', '}' }, colonIndex + 1);
+
+        if (endIndex == -1){
+            return false;
+        }
+
+        string rawValue = msg.Substring(colonIndex + 1, endIndex - colonIndex - 1).Trim().Trim('\'', '"');
+
+        return rawValue.Equals("true", StringComparison.OrdinalIgnoreCase);
     }
 
     private void UnsubscribeAndReset()
@@ -272,3 +242,4 @@ public class SpeedListener : MonoBehaviour
         UnsubscribeAndReset();
     }
 }
+
