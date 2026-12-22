@@ -51,6 +51,32 @@ public class RaceBikeMove : NetworkBehaviour
             Debug.LogError($"{name}: Catmull-Rom splines require at least 4 waypoints.", this);
     }
 
+        public override void Spawned()
+    {
+        base.Spawned();
+
+        if (NPCBikeManager.Instance != null)
+        {
+            NPCBikeManager.Instance.RegisterBike(this);
+        }
+        else
+        {
+            Debug.LogWarning(
+                $"[RaceBikeMove] NPCBikeManager unavailable when {name} spawned."
+            );
+        }
+    }
+
+    public override void Despawned(NetworkRunner runner, bool hasState)
+    {
+        if (NPCBikeManager.Instance != null)
+        {
+            NPCBikeManager.Instance.UnregisterBike(this);
+        }
+
+        base.Despawned(runner, hasState);
+    }
+
     /// <summary>Called by NPCBikeManager once the race countdown finishes. Only the authoritative side actually starts moving.</summary>
     public void StartRacing()
     {
