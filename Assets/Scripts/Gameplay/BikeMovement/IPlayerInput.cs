@@ -100,83 +100,75 @@ namespace Gameplay.BikeMovement
 
             lock (telemetryLock)
             {
-                if (disposed)
+                if (disposed){
                     return;
-
-                if (e.Topic == Mqtt.SpeedTopic)
-                {
-                    if (TryReadValue(message, out float value))
-                    {
+                }
+                    
+                if (e.Topic == Mqtt.SpeedTopic){
+                    if (TryReadSpeed(message, out float value)){
                         mqttSpeed = value;
                         lastSpeedUpdate = Stopwatch.GetTimestamp();
                     }
                 }
-                else if (e.Topic == Mqtt.CadenceTopic)
-                {
-                    if (TryReadValue(message, out float value))
-                    {
+                else if (e.Topic == Mqtt.CadenceTopic){
+                    if (TryReadCadence(message, out float value)){
                         mqttCadence = value;
                         lastCadenceUpdate = Stopwatch.GetTimestamp();
                     }
                 }
-                else if (e.Topic == Mqtt.LeftTurnTopic)
-                {
+                else if (e.Topic == Mqtt.LeftTurnTopic){
                     leftTurn = message.Trim();
                 }
-                else if (e.Topic == Mqtt.RightTurnTopic)
-                {
+                else if (e.Topic == Mqtt.RightTurnTopic){
                     rightTurn = message.Trim();
                 }
             }
         }
 
-        private static bool TryReadValue(
-            string json,
-            out float value)
-        {
+        private static bool TryReadSpeed(string json, out float speed){
+            return TryReadNumericField(json, "speed", out speed) || TryReadNumericField(json, "value", out speed);
+        }
+
+        private static bool TryReadCadence(string json, out float cadence){
+            return TryReadNumericField(json, "cadence", out cadence) || TryReadNumericField(json, "value", out cadence);
+        }
+
+        private static bool TryReadNumericField(string json, string fieldName, out float value){
             value = 0f;
 
-            if (string.IsNullOrWhiteSpace(json))
+            if (string.IsNullOrWhiteSpace(json)){
                 return false;
+            }
+                
+            int keyIndex = json.IndexOf($"\"{fieldName}\"", StringComparison.OrdinalIgnoreCase);
 
-            int keyIndex = json.IndexOf(
-                "\"value\"",
-                StringComparison.Ordinal
-            );
+            if (keyIndex < 0){
+                keyIndex = json.IndexOf($"'{fieldName}'", StringComparison.OrdinalIgnoreCase);
+            }
 
-            if (keyIndex < 0)
-                return false;
-
-            int colonIndex = json.IndexOf(':', keyIndex);
-
-            if (colonIndex < 0)
-                return false;
-
-            int endIndex = json.IndexOfAny(
-                new char[] { ',', '}' },
-                colonIndex + 1
-            );
-
-            if (endIndex < 0)
-                return false;
-
-            string rawValue = json.Substring(
-                colonIndex + 1,
-                endIndex - colonIndex - 1
-            ).Trim();
-
-            if (!float.TryParse(
-                rawValue,
-                NumberStyles.Float,
-                CultureInfo.InvariantCulture,
-                out value))
-            {
+            if (keyIndex < 0){
                 return false;
             }
 
-            return !float.IsNaN(value)
-                && !float.IsInfinity(value)
-                && value >= 0f;
+            int colonIndex = json.IndexOf(':', keyIndex);
+
+            if (colonIndex < 0){
+                return false;
+            }
+                
+            int endIndex = json.IndexOfAny(new char[] { ',', '}' }, colonIndex + 1);
+
+            if (endIndex < 0){
+                return false;
+            }
+                
+            string rawValue = json.Substring(colonIndex + 1, endIndex - colonIndex - 1).Trim().Trim('\'', '"');
+
+            if (!float.TryParse(rawValue, NumberStyles.Float, CultureInfo.InvariantCulture, out value)){
+                return false;
+            }
+
+            return !float.IsNaN(value) && !float.IsInfinity(value) && value >= 0f;
         }
 
         public Vector2 GetDirection()
