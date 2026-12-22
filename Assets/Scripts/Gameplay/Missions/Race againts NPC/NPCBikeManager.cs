@@ -1,25 +1,42 @@
-using System.Linq;
+
+using System.Collections.Generic;
 using UnityEngine;
 
 public class NPCBikeManager : MonoBehaviour
 {
-    public RaceBikeMove[] npcBikes;
+    public static NPCBikeManager Instance { get; private set; }
+
+    private void Awake()
+    {
+        Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    private readonly List<RaceBikeMove> npcBikes =
+        new List<RaceBikeMove>();
+
+    public void RegisterBike(RaceBikeMove bike)
+    {
+        if (bike != null && !npcBikes.Contains(bike))
+            npcBikes.Add(bike);
+    }
+
+    public void UnregisterBike(RaceBikeMove bike)
+    {
+        npcBikes.Remove(bike);
+    }
 
     public void StartRace()
     {
-        // Rebuild references if Fusion scene loading invalidated them.
-        if (npcBikes == null || npcBikes.Length == 0 ||
-            npcBikes.Any(bike => bike == null))
+        foreach (var bike in npcBikes)
         {
-            npcBikes = FindObjectsOfType<RaceBikeMove>()
-                .OrderBy(bike => bike.name)
-                .ToArray();
-        }
-
-        foreach (var npcBike in npcBikes)
-        {
-            if (npcBike != null)
-                npcBike.StartRacing();
+            if (bike != null)
+                bike.StartRacing();
         }
     }
 }
