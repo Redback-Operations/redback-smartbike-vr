@@ -19,11 +19,66 @@ public class CompleteObjective : MonoBehaviour
     {
 
     }
+
     //ensure that the current state of MissionStarted bool is collected once collision occurs
     private void Awake()
     {
         //pickupObjective = GameObject.Find("EndObjective").GetComponent<PickupObjective>();//for finding the current state of the bool MissionStarted
-        pickupObjective = StartTrigger.GetComponent<PickupObjective>();
+
+        // Validate the start trigger and its PickupObjective component
+        if (StartTrigger != null)
+        {
+            pickupObjective = StartTrigger.GetComponent<PickupObjective>();
+
+            if (pickupObjective == null)
+            {
+                Debug.LogWarning(
+                    "CompleteObjective: StartTrigger does not contain a PickupObjective component. " +
+                    "The mission cannot be completed.",
+                    this);
+            }
+        }
+        else
+        {
+            Debug.LogWarning(
+                "CompleteObjective: StartTrigger is not assigned. " +
+                "The mission cannot be completed.",
+                this);
+        }
+
+        // Validate the objective text and its Text component
+        if (ObjText == null)
+        {
+            Debug.LogWarning(
+                "CompleteObjective: ObjText is not assigned. " +
+                "Objective completion text will not be displayed.",
+                this);
+        }
+        else if (ObjText.GetComponent<Text>() == null)
+        {
+            Debug.LogWarning(
+                "CompleteObjective: ObjText does not contain a Text component. " +
+                "Objective completion text cannot be updated.",
+                this);
+        }
+
+        // Validate the objective waypoint
+        if (ObjectiveLocationUI == null)
+        {
+            Debug.LogWarning(
+                "CompleteObjective: ObjectiveLocationUI is not assigned. " +
+                "The objective waypoint cannot be deactivated.",
+                this);
+        }
+
+        // Validate the end trigger
+        if (EndTrigger == null)
+        {
+            Debug.LogWarning(
+                "CompleteObjective: EndTrigger is not assigned. " +
+                "The end trigger cannot be deactivated.",
+                this);
+        }
     }
 
     private void OnTriggerEnter(Collider other)
@@ -31,8 +86,9 @@ public class CompleteObjective : MonoBehaviour
         Debug.Log("touching something");
         //Debug.Log(Trigger.name);
         //Debug.Log(pickupObjective.MissionStarted);
+
         //check if player had already started the mission
-        if (other.CompareTag("Player") && pickupObjective.MissionStarted)
+        if (other.CompareTag("Player") && pickupObjective != null && pickupObjective.MissionStarted)
         {
             //complete mission
             Debug.Log("Mission Complete");
@@ -42,16 +98,30 @@ public class CompleteObjective : MonoBehaviour
 
     private IEnumerator ObjectiveComplete()
     {
+        // Update the objective text if the required references exist
+        if (ObjText != null)
+        {
+            Text objectiveText = ObjText.GetComponent<Text>();
 
-        ObjText.GetComponent<Text>().text = "Objective Complete";
-        ObjText.SetActive(true);
+            if (objectiveText != null)
+            {
+                objectiveText.text = "Objective Complete";
+                ObjText.SetActive(true);
+            }
+        }
 
         //deactivate waypoint
-        ObjectiveLocationUI.SetActive(false);
+        if (ObjectiveLocationUI != null)
+        {
+            ObjectiveLocationUI.SetActive(false);
+        }
 
         yield return new WaitForSeconds(1f);
 
         //ensure that it cannot be activated again
-        EndTrigger.SetActive(false);
+        if (EndTrigger != null)
+        {
+            EndTrigger.SetActive(false);
+        }
     }
 }

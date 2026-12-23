@@ -11,6 +11,8 @@ public class BikeController : MonoBehaviour
     private float incline = 0.0f;   // Set incline to flat (valid range -10 to +19 in steps of 0.5 degrees)
     private int fan = 0;            // Set the fan to off (valid range 0 to 100) where 100 is equavlent to 54 km/hr winds
 
+    private bool mqttMissingWarningLogged = false;
+
     // Call this function when you want to change the bike resistance, it will be published at the next update
     // Invalid values are ignored
     public void SetResistance(int value)
@@ -58,6 +60,26 @@ public class BikeController : MonoBehaviour
     // After we are connected, if the bike needs updating, publish the new state
     void Update()
     {
+        // Prevent reference exceptions while MQTT is unavailable
+        if (Mqtt.Instance == null)
+        {
+            // Log once to avoid flooding the console every frame
+            if (!mqttMissingWarningLogged)
+            {
+                Debug.LogWarning(
+                    "BikeController: Mqtt.Instance is null. " +
+                    "Bike control commands cannot be published until MQTT is initialised.",
+                    this);
+
+                mqttMissingWarningLogged = true;
+            }
+
+            return;
+        }
+
+        // Allow future warnings if the MQTT instance becomes unavailable again.
+        mqttMissingWarningLogged = false;
+
         if (Mqtt.Instance.IsConnected && dirty)
         {
             var ts = new DateTimeOffset(DateTime.UtcNow).ToUnixTimeSeconds();

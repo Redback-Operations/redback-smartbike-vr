@@ -67,6 +67,15 @@ public static class EventBusUtil {
     /// Clears (removes all listeners from) all event buses in the application.
     /// </summary>
     public static void ClearAllBuses() {
+        // Ensure event buses have been initialised before attempting cleanup
+        if (EventBusTypes == null)
+        {
+            Debug.LogWarning(
+                "EventBusUtil: EventBusTypes is null. " +
+                "Event bus cleanup has been skipped.");
+            return;
+        }
+
         Debug.Log("Clearing all buses...");
         for (int i = 0; i < EventBusTypes.Count; i++) {
             var busType = EventBusTypes[i];

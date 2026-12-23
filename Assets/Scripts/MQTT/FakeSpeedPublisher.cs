@@ -11,10 +11,32 @@ public class FakeSpeedPublisher : MonoBehaviour
     public float simulatedSpeed = 0.0F;
     public float publishPeriod = 1.0F;
 
+    private bool mqttMissingWarningLogged = false;
+
     // Update is called once per frame
     // Roughly once every publishPeriod, publish a random speed value
     void Update()
     {
+        // Prevent reference exceptions while MQTT is unavailable
+        if (Mqtt.Instance == null)
+        {
+            // Log once to avoid flooding the console every frame
+            if (!mqttMissingWarningLogged)
+            {
+                Debug.LogWarning(
+                    "FakeSpeedPublisher: Mqtt.Instance is null. " +
+                    "Simulated speed cannot be published until MQTT is initialised.",
+                    this);
+
+                mqttMissingWarningLogged = true;
+            }
+
+            return;
+        }
+
+        // Allow future warnings if the MQTT instance becomes unavailable again
+        mqttMissingWarningLogged = false;
+
         timeInterval += Time.deltaTime;
         if (timeInterval >= publishPeriod)
         {

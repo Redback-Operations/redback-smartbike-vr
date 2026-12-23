@@ -5605,7 +5605,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22056595bad270e4f961a1fec8addcd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  applePrefab: {fileID: 8503266118808498289, guid: ff3cbda5d3020034696f681cc528282d,
+  itemName: apple
+  itemPrefab: {fileID: 8503266118808498289, guid: ff3cbda5d3020034696f681cc528282d,
     type: 3}
   spawnPoint: {fileID: 2101255703}
 --- !u!1660057539 &9223372036854775807
