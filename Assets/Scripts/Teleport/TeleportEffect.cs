@@ -24,7 +24,25 @@ public class TeleportEffect : MonoBehaviour
             Destroy(gameObject);
         }
 
-        GetComponent<Animation>()?.Play();
+        // The prefab uses an Animator instead of the legacy Animation component
+        // The Animator automatically plays TeleportAnim,
+        // which calls Teleport() through an animation event
+        Animator teleportAnimator = GetComponent<Animator>();
+
+        // Validate the Animator and its controller to report missing
+        // components without throwing reference exceptions
+        if (teleportAnimator == null)
+        {
+            Debug.LogWarning(
+                "TeleportEffect: Animator component is missing. Teleportation may not complete.",
+                this);
+        }
+        else if (teleportAnimator.runtimeAnimatorController == null)
+        {
+            Debug.LogWarning(
+                "TeleportEffect: Animator Controller is not assigned. Teleportation may not complete.",
+                this);
+        }
     }
 
     // Set target scene with passed string
